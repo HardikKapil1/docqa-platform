@@ -1,6 +1,8 @@
-# RAG Eval Lab
+# DocQA Platform
 
 A document search service for retrieval-augmented generation (RAG), with a built-in evaluation harness. Every retrieval change is measured against a golden set instead of judged by eye.
+
+Work in progress toward a multi-tenant document Q&A platform with built-in quality evaluation. The [roadmap](#roadmap) lists what is still to come.
 
 - **Ingestion:** PDF, Markdown and text files are split into overlapping chunks, embedded locally (BGE-small via fastembed) and stored in PostgreSQL.
 - **Retrieval:** three modes:

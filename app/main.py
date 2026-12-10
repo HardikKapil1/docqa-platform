@@ -16,7 +16,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="RAG Eval Lab", lifespan=lifespan)
+app = FastAPI(title="DocQA Platform", lifespan=lifespan)
 
 
 async def get_session() -> AsyncIterator[AsyncSession]:
