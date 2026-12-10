@@ -13,17 +13,15 @@ Work in progress toward a multi-tenant document Q&A platform with built-in quali
 
 ## Run it
 
-Requirements: Python 3.12 and Docker Desktop.
+Requirements: [uv](https://docs.astral.sh/uv/) and Docker Desktop. uv installs Python 3.12 for you if it's missing.
 
 ```bash
-docker compose up -d                      # Postgres 16 + pgvector on port 5433
-python -m venv .venv
-.venv\Scripts\activate                    # Windows (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+docker compose up -d                          # Postgres 16 + pgvector on port 5433
+uv sync                                       # create .venv and install locked dependencies
 
-pytest                                    # unit tests, no DB needed
-python -m evals.run_eval --ingest         # ingest sample docs and compare the modes
-uvicorn app.main:app --reload             # API at http://localhost:8000/docs
+uv run pytest                                 # unit tests, no DB needed
+uv run python -m evals.run_eval --ingest      # ingest sample docs and compare the modes
+uv run uvicorn app.main:app --reload          # API at http://localhost:8000/docs
 ```
 
 The first run downloads the embedding model (about 130 MB).
