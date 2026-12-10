@@ -36,13 +36,15 @@ The first run downloads the embedding model (about 130 MB).
 
 ## Results
 
-_Fill in from `python -m evals.run_eval` output. Use real numbers only._
+Output of `python -m evals.run_eval --ingest` on the bundled sample corpus (one handbook, 5 chunks, 14 golden queries), run locally:
 
 | mode | hit@1 | hit@3 | hit@5 | MRR | ms/query |
 |---|---|---|---|---|---|
-| sparse | | | | | |
-| dense | | | | | |
-| hybrid | | | | | |
+| sparse | 0.86 | 1.00 | 1.00 | 0.93 | 2.8 |
+| dense | 0.86 | 1.00 | 1.00 | 0.92 | 10.1 |
+| hybrid | 0.86 | 1.00 | 1.00 | 0.93 | 11.1 |
+
+**Read these with care.** With only 5 chunks, a top-5 result list is the whole corpus, so hit@5 = 1.00 is guaranteed, and the modes can't be told apart. The useful takeaways so far are that the pipeline works end to end and that dense retrieval costs about 7–8 ms more per query than sparse (embedding the query). A larger real corpus and golden set is the next roadmap item, and these numbers will be replaced then.
 
 ## Design notes
 
