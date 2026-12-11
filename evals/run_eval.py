@@ -1,7 +1,8 @@
 """Run the golden set against dense, sparse and hybrid retrieval and print a comparison.
 
-    python -m evals.run_eval            # evaluate what is already ingested
-    python -m evals.run_eval --ingest   # reset the DB, ingest evals/sample_docs, then evaluate
+    python -m evals.run_eval                            # evaluate what is already ingested
+    python -m evals.run_eval --ingest                   # reset the DB, ingest the sample docs, evaluate
+    python -m evals.run_eval --corpus fastapi --ingest  # same for the FastAPI docs (fetch them first)
 
 A query counts as answered at rank r if the r-th retrieved chunk contains its
 `must_contain` phrase (case-insensitive).
@@ -24,14 +25,27 @@ HERE = Path(__file__).parent
 MODES = ("sparse", "dense", "hybrid")
 K = 5
 
+# corpus name -> (folder of documents, golden set for those documents)
+CORPORA = {
+    "sample": (HERE / "sample_docs", HERE / "golden.jsonl"),
+    "fastapi": (HERE / "corpus" / "fastapi", HERE / "golden_fastapi.jsonl"),
+}
 
-async def ingest_samples() -> None:
+
+async def ingest_corpus(docs_dir: Path) -> None:
+    if not docs_dir.is_dir():
+        raise SystemExit(f"{docs_dir} not found (for fastapi, run: python -m evals.fetch_fastapi_docs)")
+    files = sorted(p for p in docs_dir.rglob("*") if p.is_file())
+    total = 0
     async with SessionLocal() as session:
         await session.execute(delete(Document))
         await session.commit()
-        for path in sorted((HERE / "sample_docs").iterdir()):
-            _, n = await ingest(session, path.name, path.read_bytes())
-            print(f"ingested {path.name}: {n} chunks")
+        for path in files:
+            # Store the path relative to the corpus, e.g. "tutorial/body.md": several folders
+            # have an index.md, so the bare file name would be ambiguous.
+            _, n = await ingest(session, path.relative_to(docs_dir).as_posix(), path.read_bytes())
+            total += n
+    print(f"ingested {len(files)} files from {docs_dir.name}: {total} chunks")
 
 
 async def evaluate(golden: list[dict]) -> None:
@@ -59,15 +73,22 @@ async def evaluate(golden: list[dict]) -> None:
 
 async def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ingest", action="store_true", help="reset the DB and ingest evals/sample_docs first")
-    parser.add_argument("--golden", default=str(HERE / "golden.jsonl"))
+    parser.add_argument("--corpus", choices=CORPORA, default="sample")
+    parser.add_argument("--ingest", action="store_true", help="reset the DB and ingest the corpus first")
+    parser.add_argument("--golden", help="golden set to use instead of the corpus default")
     args = parser.parse_args()
+    docs_dir, golden_path = CORPORA[args.corpus]
+    golden_path = Path(args.golden) if args.golden else golden_path
 
     await init_db()
     if args.ingest:
-        await ingest_samples()
-    golden = [json.loads(line) for line in Path(args.golden).read_text(encoding="utf-8").splitlines() if line.strip()]
-    await evaluate(golden)
+        await ingest_corpus(docs_dir)
+    lines = golden_path.read_text(encoding="utf-8").splitlines() if golden_path.exists() else []
+    golden = [json.loads(line) for line in lines if line.strip()]
+    if golden:
+        await evaluate(golden)
+    else:
+        print(f"no golden queries in {golden_path.name} yet, skipping evaluation")
     await engine.dispose()
 
 

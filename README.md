@@ -20,11 +20,15 @@ docker compose up -d                          # Postgres 16 + pgvector on port 5
 uv sync                                       # create .venv and install locked dependencies
 
 uv run pytest                                 # unit tests, no DB needed
-uv run python -m evals.run_eval --ingest      # ingest sample docs and compare the modes
 uv run uvicorn app.main:app --reload          # API at http://localhost:8000/docs
+
+# evaluation on the FastAPI docs
+uv run python -m evals.fetch_fastapi_docs                    # download the pinned docs (FastAPI 0.167.0)
+uv run python -m evals.run_eval --corpus fastapi --ingest    # embed them (a few minutes on CPU), then evaluate
+uv run python -m evals.run_eval --corpus fastapi             # re-run the eval without re-ingesting
 ```
 
-The first run downloads the embedding model (about 130 MB).
+The first run downloads the embedding model (about 70 MB).
 
 ## API
 
@@ -36,15 +40,28 @@ The first run downloads the embedding model (about 130 MB).
 
 ## Results
 
-Output of `python -m evals.run_eval --ingest` on the bundled sample corpus (one handbook, 5 chunks, 14 golden queries), run locally:
+**Corpus:** the English FastAPI docs, pinned to release 0.167.0: 158 Markdown files, 1,447 chunks of 100 words. The release notes are left out because they're a changelog, not documentation.
+
+**Golden set:** 50 queries in [`evals/golden_fastapi.jsonl`](evals/golden_fastapi.jsonl). Each query has a `must_contain` phrase copied from the page that answers it, checked to match only chunks that really answer the question. The queries are written the way a user would ask, so most of them share few or no words with the answer. For example, *"my React app on another domain gets blocked when it calls my API"* is answered by the CORS page.
+
+Output of `uv run python -m evals.run_eval --corpus fastapi`, run locally:
 
 | mode | hit@1 | hit@3 | hit@5 | MRR | ms/query |
 |---|---|---|---|---|---|
-| sparse | 0.86 | 1.00 | 1.00 | 0.93 | 2.8 |
-| dense | 0.86 | 1.00 | 1.00 | 0.92 | 10.1 |
-| hybrid | 0.86 | 1.00 | 1.00 | 0.93 | 11.1 |
+| sparse | 0.06 | 0.16 | 0.20 | 0.12 | 7.3 |
+| dense | 0.32 | 0.42 | 0.48 | 0.38 | 18.5 |
+| hybrid | 0.26 | 0.42 | 0.48 | 0.35 | 20.1 |
 
-**Read these with care.** With only 5 chunks, a top-5 result list is the whole corpus, so hit@5 = 1.00 is guaranteed, and the modes can't be told apart. The useful takeaways so far are that the pipeline works end to end and that dense retrieval costs about 7–8 ms more per query than sparse (embedding the query). A larger real corpus and golden set is the next roadmap item, and these numbers will be replaced then.
+What these numbers say:
+
+- **Keyword search fails on how users actually ask.** Sparse finds the answer in the top 5 for only 1 query in 5, because the query words rarely appear in the answer.
+- **Dense is the strongest single mode**, but it still misses about half the queries in the top 5. There's plenty of room for improvement, and that's what the next experiments need.
+- **Hybrid doesn't beat dense here.** It ties at hit@3 and hit@5 and is worse at hit@1. RRF gives the weak sparse list the same weight as the dense list, so sparse's wrong guesses sometimes push the right chunk down. Weighted fusion and a reranker are the obvious next experiments.
+- **Latency:** dense costs about 11 ms more per query than sparse, mostly from embedding the query. These are single local runs, so treat the timings as rough.
+
+A known limitation: FastAPI's Markdown pulls its code examples in from separate files (`{* ../../docs_src/... *}`), so the code samples themselves aren't in the corpus, only the prose around them.
+
+The original 5-chunk sample corpus (`uv run python -m evals.run_eval --ingest`) is still there as a smoke test. At that size, a top-5 result list is the whole corpus, so its scores can't tell the modes apart.
 
 ## Design notes
 
@@ -54,7 +71,8 @@ Output of `python -m evals.run_eval --ingest` on the bundled sample corpus (one 
 
 ## Roadmap
 
-- [ ] Larger, real corpus (public PDFs) and a bigger golden set
+- [x] Larger, real corpus (FastAPI docs) and a bigger golden set (50 queries)
+- [ ] Weighted fusion, since hybrid with plain RRF doesn't beat dense yet
 - [ ] Structure-aware chunking (headings, tables), compared with word windows
 - [ ] Cross-encoder reranker, with its latency cost measured
 - [ ] Answer generation with citations, and a faithfulness metric

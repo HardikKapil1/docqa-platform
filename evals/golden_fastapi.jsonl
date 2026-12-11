@@ -1,0 +1,50 @@
+{"query": "how do I make a query parameter optional?", "must_contain": "by setting their default to `None`"}
+{"query": "send a welcome email without making the user wait for it", "must_contain": "to be run *after* returning a response"}
+{"query": "my React app on another domain gets blocked when it calls my API", "must_contain": "permitted to make cross-origin requests"}
+{"query": "how do I return a 404 when an item doesn't exist?", "must_contain": "Raise an `HTTPException` in your code"}
+{"query": "are uploaded files kept in memory or written to disk?", "must_contain": "stored in memory up to a maximum size limit"}
+{"query": "replace the database with a fake one in my tests", "must_contain": "attribute `app.dependency_overrides`, it is a simple `dict`"}
+{"query": "run my app on several processes to use all CPU cores", "must_contain": "start multiple workers with the `--workers` command line option"}
+{"query": "load a machine learning model once when the app starts and reuse it", "must_contain": "create a resource once at startup and share it across requests"}
+{"query": "make sure an id in the URL is at least 1", "must_contain": "with `ge=1`, `item_id` will need to be an integer number"}
+{"query": "how do I send a PDF back so the browser downloads it?", "must_contain": "Asynchronously streams a file as the response."}
+{"query": "only allow a few specific values for a URL parameter", "must_contain": "values to be predefined, you can use a standard Python"}
+{"query": "my URL parameter is itself a file path with slashes in it", "must_contain": "tells it that the parameter should match any *path*"}
+{"query": "limit a search string to 50 characters", "must_contain": "we want it to have maximum 50 characters"}
+{"query": "accept ?tag=a&tag=b in the URL", "must_contain": "to receive a list of values, or said in another way, to receive multiple values"}
+{"query": "my query parameter name has a dash in it, which isn't a valid Python variable name", "must_contain": "Imagine that you want the parameter to be `item-query`."}
+{"query": "mark a parameter as obsolete in the docs but keep it working", "must_contain": "Then pass the parameter `deprecated=True` to `Query`:"}
+{"query": "why does my user_agent parameter read the User-Agent header?", "must_contain": "from underscore (`_`) to hyphen (`-`) to extract and document the headers"}
+{"query": "what do I need to install to receive HTML form fields?", "must_contain": "To use forms, first install"}
+{"query": "don't send fields that still have their default values back in the JSON", "must_contain": "parameter `response_model_exclude_unset=True`"}
+{"query": "my API sends the user's password back in the response", "must_contain": "the API will return the same password in the response"}
+{"query": "which status code should I return after creating a record?", "must_contain": "It is commonly used after creating a new record in the database."}
+{"query": "handle my own exception class in one place for the whole app", "must_contain": "You could add a custom exception handler with `@app.exception_handler()`:"}
+{"query": "change the error format returned when request data is invalid", "must_contain": "import the `RequestValidationError` and use it with"}
+{"query": "save a datetime into a database that only accepts JSON", "must_contain": "a `datetime` object would have to be converted to a `str` containing the data"}
+{"query": "PATCH endpoint that only updates the fields the client sent", "must_contain": "it's very useful to use the parameter `exclude_unset` in Pydantic's model's"}
+{"query": "how do I accept JSON data in a POST request?", "must_contain": "To declare a **request** body, you use"}
+{"query": "close the database session after the request is finished", "must_contain": "FastAPI supports dependencies that do some"}
+{"query": "check an API key on every single endpoint", "must_contain": "you might want to add dependencies to the whole application"}
+{"query": "split my app into multiple files", "must_contain": "You can create the *path operations* for that module using `APIRouter`."}
+{"query": "serve images and CSS from a folder", "must_contain": "serve static files automatically from a directory using `StaticFiles`"}
+{"query": "how should I store user passwords safely?", "must_contain": "the thief won't have your users' plaintext passwords, only the hashes"}
+{"query": "how is the login token sent with each request?", "must_contain": "with the **Password** flow, using a **Bearer** token"}
+{"query": "measure how long each request takes", "must_contain": "containing the time in seconds that it took to process the request"}
+{"query": "group endpoints in the docs page and add a description to each group", "must_contain": "metadata for the different tags used to group your path operations"}
+{"query": "how do I write tests for my endpoints?", "must_contain": "testing **FastAPI** applications is easy and enjoyable"}
+{"query": "read a value the browser stored in a cookie", "must_contain": "You can define Cookie parameters the same way you define"}
+{"query": "can I use a class instead of a function as a dependency?", "must_contain": "The key factor is that a dependency should be a \"callable\"."}
+{"query": "connect my app to a SQL database", "must_contain": "It was made by the same author of **FastAPI** to be the perfect match"}
+{"query": "push live updates from the server to the browser over plain HTTP", "must_contain": "You can stream data to the client using **Server-Sent Events** (SSE)."}
+{"query": "render HTML pages with a template engine", "must_contain": "A common choice is Jinja2, the same one used by Flask"}
+{"query": "detect when a chat client closes the connection", "must_contain": "will raise a `WebSocketDisconnect` exception, which you can then catch"}
+{"query": "my app runs under /api/v1 behind nginx and the docs page breaks", "must_contain": "The `root_path` is a mechanism provided by the ASGI specification"}
+{"query": "where should I keep secrets like the database password?", "must_contain": "it's common to provide them in environment variables that are read by the application"}
+{"query": "set a cookie on the response", "must_contain": "And then you can set cookies in that *temporary* response object."}
+{"query": "return an HTML page instead of JSON", "must_contain": "To return a response with HTML directly from **FastAPI**, use `HTMLResponse`."}
+{"query": "reject requests with very large uploads", "must_contain": "You can set `max_body_size` in bytes when you create your `FastAPI` app."}
+{"query": "return 201 sometimes and 200 other times from the same endpoint", "must_contain": "by returning a `Response` directly, like a `JSONResponse`, and set the additional status code directly"}
+{"query": "should I use async def if my database library has no await support?", "must_contain": "doesn't have support for using `await`, (this is currently the case for most database libraries)"}
+{"query": "what takes care of the SSL certificates in production?", "must_contain": "**managing all the HTTPS parts**"}
+{"query": "auto-reload the server while I'm coding", "must_contain": "To run your FastAPI app for development, you can use the `fastapi dev` command:"}
